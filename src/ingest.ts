@@ -498,14 +498,19 @@ export async function runIngest(options: IngestOptions): Promise<IngestResult> {
     await dataClient.query(`ANALYZE ${targetTable}`);
     console.log(`[analyze] Complete.`);
 
-    const mvName = options.dataset === "parc" ? "mv_parc_summary" : "mv_delta_summary";
-    console.log(`[refresh] Refreshing materialized view ${mvName} concurrently...`);
-    const refreshStart = performance.now();
-    await dataClient.query(`REFRESH MATERIALIZED VIEW CONCURRENTLY ${mvName}`);
-    await dataClient.query(`ANALYZE ${mvName}`);
-    console.log(
-      `[refresh] ${mvName} refreshed in ${((performance.now() - refreshStart) / 1000).toFixed(2)}s.`,
-    );
+    const mvNames =
+      options.dataset === "parc"
+        ? ["mv_parc_summary", "mv_parc_models"]
+        : ["mv_delta_summary", "mv_delta_models"];
+    for (const mvName of mvNames) {
+      console.log(`[refresh] Refreshing materialized view ${mvName} concurrently...`);
+      const refreshStart = performance.now();
+      await dataClient.query(`REFRESH MATERIALIZED VIEW CONCURRENTLY ${mvName}`);
+      await dataClient.query(`ANALYZE ${mvName}`);
+      console.log(
+        `[refresh] ${mvName} refreshed in ${((performance.now() - refreshStart) / 1000).toFixed(2)}s.`,
+      );
+    }
 
     if (dispatchWebhooks && limit === null) {
       const eventType = options.dataset === "parc" ? "parc.ingested" : "delta.ingested";

@@ -16,6 +16,7 @@ import { errorHandler } from "./lib/errors.js";
 import { brandsRoutes } from "./routes/brands.js";
 import { healthRoutes } from "./routes/health.js";
 import { metaRoutes } from "./routes/meta.js";
+import { modelsRoutes } from "./routes/models.js";
 import { statsRoutes } from "./routes/stats.js";
 import { vehiclesRoutes } from "./routes/vehicles.js";
 import { webhooksRoutes } from "./routes/webhooks.js";
@@ -77,6 +78,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         { name: "Metadata", description: "Ingestion audit runs and available monthly periods" },
         { name: "Statistics", description: "Fast materialized-view analytics & EV shares" },
         { name: "Brands", description: "Canonical brand leaderboards and merged raw variants" },
+        { name: "Models", description: "Top normalized vehicle models across fleet and deltas" },
         { name: "Vehicles", description: "Cursor-paginated search on active fleet snapshots" },
         { name: "Deltas", description: "Cursor-paginated search on monthly delta operations" },
         { name: "Webhooks", description: "Admin-protected webhook subscriptions and delivery logs" },
@@ -107,6 +109,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(metaRoutes, { pool });
   await app.register(statsRoutes, { pool });
   await app.register(brandsRoutes, { pool });
+  await app.register(modelsRoutes, { pool });
   await app.register(vehiclesRoutes, { pool });
   await app.register(webhooksRoutes, {
     pool,

@@ -119,6 +119,64 @@ describe("SNCA Fleet & Delta Normalizer REST API", () => {
     assert.equal(deltaBody.data.length, 5);
   });
 
+  it("GET /api/v1/models returns fast ranked models with fuel, brand, and delta filters", async () => {
+    const defaultRes = await app.inject({ method: "GET", url: "/api/v1/models" });
+    assert.equal(defaultRes.statusCode, 200);
+    const defaultBody = defaultRes.json();
+    assert.equal(defaultBody.dataset, "parc");
+    assert.equal(defaultBody.month, "2026-12");
+    assert.equal(defaultBody.data.length, 10);
+    assert.equal(defaultBody.data[0].rank, 1);
+    assert.ok(defaultBody.data[0].brand_normalized);
+    assert.ok(defaultBody.data[0].model_normalized);
+    assert.ok(defaultBody.total_matched > 0);
+
+    const bevRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/models?fuel_group=BEV&limit=5",
+    });
+    assert.equal(bevRes.statusCode, 200);
+    const bevBody = bevRes.json();
+    assert.equal(bevBody.filters.fuel_group, "BEV");
+    assert.equal(bevBody.data.length, 5);
+    assert.ok(bevBody.data[0].count >= bevBody.data[1].count);
+
+    const mercRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/models?brand=mercedes&limit=5",
+    });
+    assert.equal(mercRes.statusCode, 200);
+    const mercBody = mercRes.json();
+    assert.equal(mercBody.filters.brand, "MERCEDES-BENZ");
+    assert.ok(mercBody.data.length > 0);
+    for (const row of mercBody.data as Array<{ brand_normalized: string }>) {
+      assert.equal(row.brand_normalized, "MERCEDES-BENZ");
+    }
+
+    const deltaRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/models?dataset=delta&operation_code=N&limit=5",
+    });
+    assert.equal(deltaRes.statusCode, 200);
+    const deltaBody = deltaRes.json();
+    assert.equal(deltaBody.dataset, "delta");
+    assert.equal(deltaBody.month, "2026-11");
+    assert.equal(deltaBody.filters.operation_code, "N");
+    assert.equal(deltaBody.data.length, 5);
+
+    const badOp = await app.inject({
+      method: "GET",
+      url: "/api/v1/models?dataset=parc&operation_code=N",
+    });
+    assert.equal(badOp.statusCode, 400);
+
+    const missingMonth = await app.inject({
+      method: "GET",
+      url: "/api/v1/models?month=2019-01",
+    });
+    assert.equal(missingMonth.statusCode, 404);
+  });
+
   it("GET /api/v1/vehicles walks 2 consecutive cursor pages with zero overlap and supports filters", async () => {
     const p1Res = await app.inject({
       method: "GET",
@@ -232,6 +290,7 @@ describe("SNCA Fleet & Delta Normalizer REST API", () => {
       "/api/v1/stats/fleet",
       "/api/v1/stats/deltas",
       "/api/v1/brands",
+      "/api/v1/models",
       "/api/v1/vehicles",
       "/api/v1/deltas",
     ]) {
@@ -257,6 +316,8 @@ describe("SNCA Fleet & Delta Normalizer REST API", () => {
     assert.match(homeRes.body, /id="lang-fr"/);
     assert.match(homeRes.body, /100 % électrique/);
     assert.match(homeRes.body, /Hybride rechargeable/);
+    assert.match(homeRes.body, /Non spécifié/);
+    assert.match(homeRes.body, /id="model-list"/);
 
     const envRes = await app.inject({ method: "GET", url: "/.env" });
     assert.equal(envRes.statusCode, 404);

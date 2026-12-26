@@ -231,11 +231,94 @@
         font-variant-numeric: tabular-nums;
       }
 
-      /* Fuel bars */
+      /* Fuel bars (clickable filter) */
       .fuel-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
+
+      @media (max-width: 720px) {
+        .fuel-list {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .fuel-item {
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        transition: border-color 0.15s, background 0.15s;
+      }
+
+      .fuel-item:hover {
+        background: var(--bg-subtle);
+        border-color: var(--border);
+      }
+
+      .fuel-item.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+
+      .panel-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .active-filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+      }
+
+      .btn-sm {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        border-radius: 8px;
+      }
+
+      .model-item {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+
+      .model-item:hover {
+        border-color: var(--accent);
+      }
+
+      .model-row-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .model-name {
+        font-weight: 700;
+        font-size: 0.86rem;
       }
 
       .fuel-row-top {
@@ -564,21 +647,42 @@
         </div>
       </section>
 
+      <section class="card" style="margin-bottom: 22px;">
+        <div class="panel-header">
+          <div>
+            <h2 id="title-fuel-panel">Active Fleet by Fuel Group</h2>
+            <span class="panel-meta" id="fuel-hint">Click a fuel bar to filter Top Brands &amp; Top Models</span>
+          </div>
+          <div class="panel-header-actions">
+            <span class="active-filter-pill" id="fuel-active-pill" hidden></span>
+            <button class="btn btn-sm" id="fuel-clear-btn" type="button" hidden>Clear</button>
+            <span class="panel-meta" id="fuel-meta"></span>
+          </div>
+        </div>
+        <div class="fuel-list" id="fuel-list"></div>
+      </section>
+
       <section class="split-grid">
         <div class="card">
           <div class="panel-header">
-            <h2 id="title-fuel-panel">Active Fleet by Fuel Group</h2>
-            <span class="panel-meta" id="fuel-meta"></span>
+            <div class="panel-header-actions">
+              <h2 id="title-brand-panel">Top 10 Normalized Brands</h2>
+              <span class="active-filter-pill" id="brand-filter-badge" hidden></span>
+            </div>
+            <span class="panel-meta" id="brand-panel-meta">Click a brand to filter search</span>
           </div>
-          <div class="fuel-list" id="fuel-list"></div>
+          <div class="brand-list" id="brand-list"></div>
         </div>
 
         <div class="card">
           <div class="panel-header">
-            <h2 id="title-brand-panel">Top 10 Normalized Brands</h2>
-            <span class="panel-meta" id="brand-panel-meta">Click a brand to filter search</span>
+            <div class="panel-header-actions">
+              <h2 id="title-model-panel">Top 10 Models</h2>
+              <span class="active-filter-pill" id="model-filter-badge" hidden></span>
+            </div>
+            <span class="panel-meta" id="model-panel-meta">Click a model to filter search</span>
           </div>
-          <div class="brand-list" id="brand-list"></div>
+          <div class="brand-list" id="model-list"></div>
         </div>
       </section>
 
@@ -714,9 +818,15 @@
           kpiBrands: "Dirty Brands Normalized",
           kpiBrandsSub: (pct) => `Active fleet (${pct} cleaned)`,
           fuelPanelTitle: "Active Fleet by Fuel Group",
+          fuelHint: "Click a fuel bar to filter Top Brands & Top Models",
+          clearFilter: "Clear",
           fuelMeta: (total, ms) => `${total} vehicles · ${ms} ms`,
           brandPanelTitle: "Top 10 Normalized Brands",
           brandPanelMeta: "Click a brand to filter search",
+          modelPanelTitle: "Top 10 Models",
+          modelPanelMeta: "Click a model to filter search",
+          loadingModels: "Loading models...",
+          noModels: "No models found for this filter.",
           mergedTooltip: "Merged raw SNCA spelling",
           searchPanelTitle: "Interactive Vehicle Search",
           ready: "Ready",
@@ -812,9 +922,15 @@
           kpiBrands: "Marques normalisées",
           kpiBrandsSub: (pct) => `Parc actif (${pct} nettoyé)`,
           fuelPanelTitle: "Parc actif par motorisation",
+          fuelHint: "Cliquez sur une barre pour filtrer les marques et modèles",
+          clearFilter: "Réinitialiser",
           fuelMeta: (total, ms) => `${total} véhicules · ${ms} ms`,
           brandPanelTitle: "Top 10 des marques normalisées",
           brandPanelMeta: "Cliquez sur une marque pour filtrer",
+          modelPanelTitle: "Top 10 des modèles",
+          modelPanelMeta: "Cliquez sur un modèle pour filtrer",
+          loadingModels: "Chargement des modèles...",
+          noModels: "Aucun modèle pour ce filtre.",
           mergedTooltip: "Variante brute SNCA fusionnée",
           searchPanelTitle: "Recherche interactive de véhicules",
           ready: "Prêt",
@@ -861,7 +977,7 @@
             DIESEL: "Diesel",
             GAS_ALT: "Gaz / Alt.",
             OTHER: "Autre",
-            UNKNOWN: "Non renseigné",
+            UNKNOWN: "Non spécifié",
           },
           fuelOptions: {
             BEV: "100 % électrique",
@@ -871,7 +987,7 @@
             DIESEL: "Diesel",
             GAS_ALT: "Gaz / Alternatif (GPL/GNC/E85)",
             OTHER: "Autre",
-            UNKNOWN: "Non renseigné",
+            UNKNOWN: "Non spécifié",
           },
           catOptions: {
             M1: "M1 (Voiture particulière)",
@@ -899,11 +1015,15 @@
 
       const state = {
         lang: detectInitialLang(),
+        selectedFuel: null,
         cursorStack: [null], // index = pageNumber - 1, value = cursor passed to API
         nextCursor: null,
         limit: 15,
         overview: null,
         overviewError: null,
+        brands: null,
+        models: null,
+        rankingsLoading: false,
         vehicles: null,
         vehiclesMs: null,
         vehiclesError: null,
@@ -955,8 +1075,12 @@
         document.getElementById("kpi-brands-sub").textContent = dict.kpiBrandsSub(formatPctDisplay(7.28));
 
         document.getElementById("title-fuel-panel").textContent = dict.fuelPanelTitle;
+        document.getElementById("fuel-hint").textContent = dict.fuelHint;
+        document.getElementById("fuel-clear-btn").textContent = dict.clearFilter;
         document.getElementById("title-brand-panel").textContent = dict.brandPanelTitle;
         document.getElementById("brand-panel-meta").textContent = dict.brandPanelMeta;
+        document.getElementById("title-model-panel").textContent = dict.modelPanelTitle;
+        document.getElementById("model-panel-meta").textContent = dict.modelPanelMeta;
         document.getElementById("title-search-panel").textContent = dict.searchPanelTitle;
 
         document.getElementById("lbl-f-brand").textContent = dict.brandLabel;
@@ -1009,6 +1133,120 @@
         }
       }
 
+      function renderRankings() {
+        const dict = t();
+        const activeFuel = state.selectedFuel;
+        const activeLabel = activeFuel ? (dict.fuels[activeFuel] || activeFuel) : "";
+        const activeColor = activeFuel ? (FUEL_COLORS[activeFuel] || "#3b82f6") : "";
+
+        const fuelPill = document.getElementById("fuel-active-pill");
+        const clearBtn = document.getElementById("fuel-clear-btn");
+        const brandBadge = document.getElementById("brand-filter-badge");
+        const modelBadge = document.getElementById("model-filter-badge");
+
+        for (const el of [fuelPill, brandBadge, modelBadge]) {
+          el.hidden = !activeFuel;
+          if (activeFuel) {
+            el.textContent = activeLabel;
+            el.style.background = `${activeColor}22`;
+            el.style.color = activeColor;
+            el.style.borderColor = `${activeColor}55`;
+          }
+        }
+        clearBtn.hidden = !activeFuel;
+
+        const brandList = document.getElementById("brand-list");
+        if (state.brands) {
+          brandList.innerHTML = state.brands.json.data
+            .map((b) => {
+              const merged = b.raw_variants.filter((v) => v !== b.brand_normalized);
+              const badges = merged
+                .map((v) => `<span class="variant-badge" title="${esc(dict.mergedTooltip)}">← ${esc(v)}</span>`)
+                .join("");
+              return `
+                <div class="brand-item" data-brand="${esc(b.brand_normalized)}">
+                  <div class="brand-left">
+                    <span class="brand-rank">#${b.rank}</span>
+                    <span class="brand-name">${esc(b.brand_normalized)}</span>
+                    ${badges}
+                  </div>
+                  <span class="brand-count"><strong>${fmt(b.count)}</strong> (${formatPctDisplay(b.pct_share)})</span>
+                </div>
+              `;
+            })
+            .join("");
+
+          brandList.querySelectorAll(".brand-item").forEach((el) => {
+            el.addEventListener("click", () => {
+              document.getElementById("f-brand").value = el.getAttribute("data-brand") || "";
+              document.getElementById("f-fuel").value = state.selectedFuel || "";
+              resetAndSearch();
+              document.getElementById("search-form").scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+          });
+        }
+
+        const modelList = document.getElementById("model-list");
+        if (state.rankingsLoading && !state.models) {
+          modelList.innerHTML = `<div class="muted" style="font-size:0.84rem;padding:8px 0;">${esc(dict.loadingModels)}</div>`;
+          return;
+        }
+        if (state.models) {
+          const rows = state.models.json.data;
+          if (rows.length === 0) {
+            modelList.innerHTML = `<div class="muted" style="font-size:0.84rem;padding:8px 0;">${esc(dict.noModels)}</div>`;
+          } else {
+            const maxCount = Math.max(...rows.map((r) => r.count), 1);
+            const barColor = activeFuel ? activeColor : "var(--accent)";
+            modelList.innerHTML = rows
+              .map((m) => {
+                const widthPct = Math.max((m.count / maxCount) * 100, 4);
+                return `
+                  <div class="model-item" data-brand="${esc(m.brand_normalized)}" data-model="${esc(m.model_normalized)}">
+                    <div class="model-row-top">
+                      <div class="brand-left">
+                        <span class="brand-rank">#${m.rank}</span>
+                        <span class="model-name">${esc(m.brand_normalized)} ${esc(m.model_normalized)}</span>
+                      </div>
+                      <span class="brand-count"><strong>${fmt(m.count)}</strong> (${formatPctDisplay(m.pct_share)})</span>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width:${widthPct.toFixed(1)}%;background:${barColor}"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            modelList.querySelectorAll(".model-item").forEach((el) => {
+              el.addEventListener("click", () => {
+                document.getElementById("f-brand").value = el.getAttribute("data-brand") || "";
+                document.getElementById("f-fuel").value = state.selectedFuel || "";
+                resetAndSearch();
+                document.getElementById("search-form").scrollIntoView({ behavior: "smooth", block: "center" });
+              });
+            });
+          }
+        }
+      }
+
+      async function refreshRankings() {
+        state.rankingsLoading = true;
+        const qs = new URLSearchParams({ limit: "10" });
+        if (state.selectedFuel) qs.set("fuel_group", state.selectedFuel);
+        try {
+          const [brands, models] = await Promise.all([
+            fetchJson(`/api/v1/brands?${qs.toString()}`),
+            fetchJson(`/api/v1/models?${qs.toString()}`),
+          ]);
+          state.brands = brands;
+          state.models = models;
+        } finally {
+          state.rankingsLoading = false;
+        }
+        renderOverview();
+      }
+
       function renderOverview() {
         const dict = t();
         if (state.overviewError) {
@@ -1017,7 +1255,7 @@
         }
         if (!state.overview) return;
 
-        const { health, fleet, deltas, brands } = state.overview;
+        const { health, fleet, deltas } = state.overview;
         const h = health.json;
         document.getElementById("health-text").textContent =
           dict.healthLabel(h.latest.parc.month ?? "—", h.latest.delta.month ?? "—");
@@ -1040,12 +1278,19 @@
 
         document.getElementById("fuel-meta").textContent =
           dict.fuelMeta(fmt(f.total_vehicles), fleetMs);
-        document.getElementById("fuel-list").innerHTML = f.by_fuel_group
+        const fuelList = document.getElementById("fuel-list");
+        fuelList.innerHTML = f.by_fuel_group
           .map((item) => {
             const color = FUEL_COLORS[item.fuel_group] || "#64748b";
             const fuelLabel = dict.fuels[item.fuel_group] || item.fuel_group;
+            const isActive = state.selectedFuel === item.fuel_group;
             return `
-              <div>
+              <button
+                type="button"
+                class="fuel-item${isActive ? " active" : ""}"
+                data-fuel="${esc(item.fuel_group)}"
+                aria-pressed="${String(isActive)}"
+              >
                 <div class="fuel-row-top">
                   <span class="fuel-name">
                     <span class="fuel-dot" style="background:${color}"></span>
@@ -1058,37 +1303,20 @@
                 <div class="bar-track">
                   <div class="bar-fill" style="width:${Math.max(item.pct_share, 0.5)}%;background:${color}"></div>
                 </div>
-              </div>
+              </button>
             `;
           })
           .join("");
 
-        document.getElementById("brand-list").innerHTML = brands.json.data
-          .map((b) => {
-            const merged = b.raw_variants.filter((v) => v !== b.brand_normalized);
-            const badges = merged
-              .map((v) => `<span class="variant-badge" title="${esc(dict.mergedTooltip)}">← ${esc(v)}</span>`)
-              .join("");
-            return `
-              <div class="brand-item" data-brand="${esc(b.brand_normalized)}">
-                <div class="brand-left">
-                  <span class="brand-rank">#${b.rank}</span>
-                  <span class="brand-name">${esc(b.brand_normalized)}</span>
-                  ${badges}
-                </div>
-                <span class="brand-count"><strong>${fmt(b.count)}</strong> (${formatPctDisplay(b.pct_share)})</span>
-              </div>
-            `;
-          })
-          .join("");
-
-        document.querySelectorAll(".brand-item").forEach((el) => {
+        fuelList.querySelectorAll(".fuel-item").forEach((el) => {
           el.addEventListener("click", () => {
-            document.getElementById("f-brand").value = el.getAttribute("data-brand") || "";
-            resetAndSearch();
-            document.getElementById("search-form").scrollIntoView({ behavior: "smooth", block: "center" });
+            const clickedFuel = el.getAttribute("data-fuel");
+            state.selectedFuel = state.selectedFuel === clickedFuel ? null : clickedFuel;
+            void refreshRankings();
           });
         });
+
+        renderRankings();
       }
 
       function renderVehicles() {
@@ -1168,6 +1396,11 @@
       document.getElementById("lang-en").addEventListener("click", () => setLanguage("en"));
       document.getElementById("lang-fr").addEventListener("click", () => setLanguage("fr"));
 
+      document.getElementById("fuel-clear-btn").addEventListener("click", () => {
+        state.selectedFuel = null;
+        void refreshRankings();
+      });
+
       document.getElementById("theme-toggle").addEventListener("click", () => {
         const html = document.documentElement;
         html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
@@ -1175,13 +1408,16 @@
 
       async function loadOverview() {
         try {
-          const [health, fleet, deltas, brands] = await Promise.all([
+          const [health, fleet, deltas, brands, models] = await Promise.all([
             fetchJson("/health"),
             fetchJson("/api/v1/stats/fleet"),
             fetchJson("/api/v1/stats/deltas?operation_code=N&category_eu=M1"),
             fetchJson("/api/v1/brands?limit=10"),
+            fetchJson("/api/v1/models?limit=10"),
           ]);
-          state.overview = { health, fleet, deltas, brands };
+          state.overview = { health, fleet, deltas };
+          state.brands = brands;
+          state.models = models;
           state.overviewError = null;
         } catch (err) {
           state.overviewError = err.message;
