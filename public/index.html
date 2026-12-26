@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luxembourg Vehicle Registry Explorer — SNCA Fleet API</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --bg-elevated: #12192f;
+        --bg-subtle: #182240;
+        --border: rgba(148, 163, 184, 0.16);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.15);
+        --green: #10b981;
+        --green-soft: rgba(16, 185, 129, 0.15);
+        --amber: #f59e0b;
+        --purple: #8b5cf6;
+        --cyan: #06b6d4;
+        --slate: #64748b;
+        --rose: #f43f5e;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        --radius: 14px;
+      }
+
+      [data-theme="light"] {
+        --bg: #f8fafc;
+        --bg-elevated: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --border: rgba(15, 23, 42, 0.1);
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.1);
+        --green: #059669;
+        --green-soft: rgba(5, 150, 105, 0.1);
+        --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand-block h1 {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-block p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 8px currentColor;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      }
+
+      .btn:hover {
+        border-color: var(--accent);
+        background: var(--bg-subtle);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 1080px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .kpi-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .kpi-value {
+        margin-top: 8px;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-sub {
+        margin-top: 4px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      /* Panels */
+      .split-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 960px) {
+        .split-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .panel-header h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .panel-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Fuel bars */
+      .fuel-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .fuel-row-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+      }
+
+      .fuel-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+
+      .fuel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+
+      .fuel-stats {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .fuel-stats strong {
+        color: var(--text);
+      }
+
+      .bar-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--bg-subtle);
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.4s ease;
+      }
+
+      /* Brand list */
+      .brand-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .brand-item {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+
+      .brand-item:hover {
+        border-color: var(--accent);
+      }
+
+      .brand-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-rank {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--muted);
+        width: 20px;
+      }
+
+      .brand-name {
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+
+      .variant-badge {
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        font-weight: 600;
+      }
+
+      .brand-count {
+        font-size: 0.84rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      .brand-count strong {
+        color: var(--text);
+      }
+
+      /* Search panel */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 0.9fr 0.9fr auto auto;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .filter-bar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        color: var(--text);
+        font-size: 0.86rem;
+        outline: none;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent);
+      }
+
+      .filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      th {
+        background: var(--bg-subtle);
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background: rgba(59, 130, 246, 0.04);
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .pager-btns {
+        display: flex;
+        gap: 8px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="brand-block">
+          <h1>Luxembourg Vehicle Registry Explorer</h1>
+          <p>Live normalized SNCA fleet snapshots &amp; monthly operations powered by Fastify v5 + PostgreSQL 18</p>
+        </div>
+        <div class="header-actions">
+          <div class="status-pill" id="health-pill">
+            <span class="status-dot"></span>
+            <span id="health-text">Connecting...</span>
+          </div>
+          <button class="btn" id="theme-toggle" type="button" title="Toggle theme">Theme</button>
+          <a class="btn" href="/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
+          <a class="btn btn-primary" href="/docs">API Docs</a>
+        </div>
+      </header>
+
+      <section class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Active Fleet</div>
+          <div class="kpi-value" id="kpi-fleet">—</div>
+          <div class="kpi-sub" id="kpi-fleet-sub">Latest Parc snapshot</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">New Car BEV Share</div>
+          <div class="kpi-value" id="kpi-bev">—</div>
+          <div class="kpi-sub" id="kpi-bev-sub">Category M1 · CODEOP N</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Combined Plug-in Share</div>
+          <div class="kpi-value" id="kpi-plugin">—</div>
+          <div class="kpi-sub" id="kpi-plugin-sub">BEV + PHEV new M1 cars</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Operational Leasing</div>
+          <div class="kpi-value" id="kpi-leasing">—</div>
+          <div class="kpi-sub" id="kpi-leasing-sub">Active fleet share (LO=1)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Dirty Brands Normalized</div>
+          <div class="kpi-value">46,166</div>
+          <div class="kpi-sub">Active fleet (7.28% cleaned)</div>
+        </div>
+      </section>
+
+      <section class="split-grid">
+        <div class="card">
+          <div class="panel-header">
+            <h2>Active Fleet by Fuel Group</h2>
+            <span class="panel-meta" id="fuel-meta"></span>
+          </div>
+          <div class="fuel-list" id="fuel-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="panel-header">
+            <h2>Top 10 Normalized Brands</h2>
+            <span class="panel-meta">Click a brand to filter search</span>
+          </div>
+          <div class="brand-list" id="brand-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-header">
+          <h2>Interactive Vehicle Search</h2>
+          <span class="panel-meta mono" id="search-latency">Ready</span>
+        </div>
+
+        <form class="filter-bar" id="search-form">
+          <div class="field">
+            <label for="f-brand">Brand</label>
+            <input id="f-brand" type="text" placeholder="e.g. mercedes, bmw, vw..." />
+          </div>
+          <div class="field">
+            <label for="f-fuel">Fuel Group</label>
+            <select id="f-fuel">
+              <option value="">All fuels</option>
+              <option value="BEV">BEV (Pure Electric)</option>
+              <option value="PHEV">PHEV (Plug-in Hybrid)</option>
+              <option value="HEV">HEV (Hybrid)</option>
+              <option value="PETROL">PETROL</option>
+              <option value="DIESEL">DIESEL</option>
+              <option value="GAS_ALT">GAS_ALT (LPG/CNG/E85)</option>
+              <option value="OTHER">OTHER</option>
+              <option value="UNKNOWN">UNKNOWN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-cat">EU Category</label>
+            <select id="f-cat">
+              <option value="">All categories</option>
+              <option value="M1">M1 (Passenger Car)</option>
+              <option value="M1G">M1G (SUV / Off-road)</option>
+              <option value="N1">N1 (Light Van)</option>
+              <option value="N3">N3 (Heavy Truck)</option>
+              <option value="L3e">L3e (Motorcycle)</option>
+              <option value="O1">O1 (Light Trailer)</option>
+              <option value="O2">O2 (Trailer)</option>
+              <option value="T1a">T1a (Tractor)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-leasing">Op. Leasing</label>
+            <select id="f-leasing">
+              <option value="">All</option>
+              <option value="true">Yes (LO=1)</option>
+              <option value="false">No (LO=0)</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </div>
+          <div class="filter-actions">
+            <button class="btn" id="reset-btn" type="button">Reset</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Cat</th>
+                <th>Fuel</th>
+                <th>Power</th>
+                <th>WLTP CO₂ / EV Range</th>
+                <th>First Reg</th>
+                <th>Leasing</th>
+              </tr>
+            </thead>
+            <tbody id="vehicles-body">
+              <tr><td colspan="9" class="muted">Loading vehicles...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <div id="pager-info">Page 1</div>
+          <div class="pager-btns">
+            <button class="btn" id="prev-btn" type="button" disabled>Previous</button>
+            <button class="btn" id="next-btn" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Source data: SNCA / <a href="https://data.public.lu" target="_blank" rel="noopener">data.public.lu</a> (CC0 1.0) ·
+        Explorer calls live <code>/api/v1/*</code> endpoints with keyset cursor pagination.
+      </footer>
+    </div>
+
+    <script>
+      const FUEL_COLORS = {
+        BEV: "#10b981",
+        PHEV: "#06b6d4",
+        HEV: "#8b5cf6",
+        PETROL: "#f59e0b",
+        DIESEL: "#3b82f6",
+        GAS_ALT: "#f43f5e",
+        OTHER: "#94a3b8",
+        UNKNOWN: "#64748b",
+      };
+
+      const state = {
+        cursorStack: [null], // index = pageNumber - 1, value = cursor passed to API
+        nextCursor: null,
+        limit: 15,
+      };
+
+      const fmt = (n) => Number(n ?? 0).toLocaleString("en-US");
+      const esc = (s) =>
+        String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      async function fetchJson(url) {
+        const t0 = performance.now();
+        const res = await fetch(url);
+        const ms = performance.now() - t0;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        return { json, ms };
+      }
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      });
+
+      async function loadOverview() {
+        const [health, fleet, deltas, brands] = await Promise.all([
+          fetchJson("/health"),
+          fetchJson("/api/v1/stats/fleet"),
+          fetchJson("/api/v1/stats/deltas?operation_code=N&category_eu=M1"),
+          fetchJson("/api/v1/brands?limit=10"),
+        ]);
+
+        const h = health.json;
+        document.getElementById("health-text").textContent =
+          `Parc ${h.latest.parc.month ?? "—"} · Delta ${h.latest.delta.month ?? "—"}`;
+
+        const f = fleet.json;
+        document.getElementById("kpi-fleet").textContent = fmt(f.total_vehicles);
+        document.getElementById("kpi-fleet-sub").textContent = `Parc ${f.month} · ${fleet.ms.toFixed(1)} ms`;
+        document.getElementById("kpi-leasing").textContent = `${f.leasing.operational_leasing_pct}%`;
+        document.getElementById("kpi-leasing-sub").textContent =
+          `${fmt(f.leasing.operational_leasing_count)} leased vehicles`;
+
+        const d = deltas.json;
+        document.getElementById("kpi-bev").textContent = `${d.ev_share.bev_pct}%`;
+        document.getElementById("kpi-bev-sub").textContent =
+          `${fmt(d.ev_share.bev_count)} / ${fmt(d.total_operations)} new M1 (${d.month})`;
+        document.getElementById("kpi-plugin").textContent = `${d.ev_share.combined_plugin_pct}%`;
+        document.getElementById("kpi-plugin-sub").textContent =
+          `${fmt(d.ev_share.combined_plugin_count)} BEV + PHEV (${d.month})`;
+
+        document.getElementById("fuel-meta").textContent =
+          `${fmt(f.total_vehicles)} vehicles · ${fleet.ms.toFixed(1)} ms`;
+        document.getElementById("fuel-list").innerHTML = f.by_fuel_group
+          .map((item) => {
+            const color = FUEL_COLORS[item.fuel_group] || "#64748b";
+            return `
+              <div>
+                <div class="fuel-row-top">
+                  <span class="fuel-name">
+                    <span class="fuel-dot" style="background:${color}"></span>
+                    ${esc(item.fuel_group)}
+                  </span>
+                  <span class="fuel-stats">
+                    <strong>${fmt(item.vehicles)}</strong> (${item.pct_share}%)
+                  </span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${Math.max(item.pct_share, 0.5)}%;background:${color}"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        document.getElementById("brand-list").innerHTML = brands.json.data
+          .map((b) => {
+            const merged = b.raw_variants.filter((v) => v !== b.brand_normalized);
+            const badges = merged
+              .map((v) => `<span class="variant-badge" title="Merged raw SNCA spelling">← ${esc(v)}</span>`)
+              .join("");
+            return `
+              <div class="brand-item" data-brand="${esc(b.brand_normalized)}">
+                <div class="brand-left">
+                  <span class="brand-rank">#${b.rank}</span>
+                  <span class="brand-name">${esc(b.brand_normalized)}</span>
+                  ${badges}
+                </div>
+                <span class="brand-count"><strong>${fmt(b.count)}</strong> (${b.pct_share}%)</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        document.querySelectorAll(".brand-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            document.getElementById("f-brand").value = el.getAttribute("data-brand") || "";
+            resetAndSearch();
+            document.getElementById("search-form").scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+      }
+
+      async function loadVehicles() {
+        const params = new URLSearchParams();
+        params.set("limit", String(state.limit));
+
+        const brand = document.getElementById("f-brand").value.trim();
+        const fuel = document.getElementById("f-fuel").value;
+        const cat = document.getElementById("f-cat").value;
+        const leasing = document.getElementById("f-leasing").value;
+        const currentCursor = state.cursorStack[state.cursorStack.length - 1];
+
+        if (brand) params.set("brand", brand);
+        if (fuel) params.set("fuel_group", fuel);
+        if (cat) params.set("category_eu", cat);
+        if (leasing) params.set("leasing", leasing);
+        if (currentCursor !== null) params.set("cursor", String(currentCursor));
+
+        const tbody = document.getElementById("vehicles-body");
+        const latencyEl = document.getElementById("search-latency");
+        latencyEl.textContent = "Loading...";
+
+        try {
+          const { json, ms } = await fetchJson(`/api/v1/vehicles?${params.toString()}`);
+          state.nextCursor = json.page.next_cursor;
+          latencyEl.textContent = `GET /api/v1/vehicles · ${ms.toFixed(1)} ms`;
+
+          if (json.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" class="muted">No vehicles matched these filters.</td></tr>';
+          } else {
+            tbody.innerHTML = json.data
+              .map((v) => {
+                const color = FUEL_COLORS[v.fuel_group] || "#64748b";
+                const rawTitle =
+                  v.brand_raw && v.brand_raw !== v.brand_normalized
+                    ? `Raw: ${v.brand_raw}`
+                    : "";
+                const eff = [];
+                if (v.co2_wltp_g_km !== null) eff.push(`${v.co2_wltp_g_km} g/km`);
+                if (v.electric_range_km !== null) eff.push(`${v.electric_range_km} km EV`);
+                const leasingBadge =
+                  v.is_leasing_operational === true
+                    ? '<span class="pill" style="background:rgba(16,185,129,0.16);color:#10b981">Yes</span>'
+                    : v.is_leasing_operational === false
+                      ? '<span class="muted">No</span>'
+                      : "—";
+                return `
+                  <tr>
+                    <td class="mono muted">${v.id}</td>
+                    <td title="${esc(rawTitle)}"><strong>${esc(v.brand_normalized ?? "—")}</strong></td>
+                    <td>${esc(v.model_normalized ?? "—")}</td>
+                    <td class="mono">${esc(v.category_eu ?? "—")}</td>
+                    <td><span class="pill" style="background:${color}22;color:${color}">${esc(v.fuel_group)}</span></td>
+                    <td class="mono">${v.power_kw !== null ? `${v.power_kw} kW` : "—"}</td>
+                    <td class="mono">${eff.length ? eff.join(" · ") : "—"}</td>
+                    <td class="mono">${esc(v.first_registration_date ?? "—")}</td>
+                    <td>${leasingBadge}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+          }
+
+          document.getElementById("pager-info").textContent =
+            `Page ${state.cursorStack.length} · Showing ${json.data.length} rows (${json.month})`;
+          document.getElementById("prev-btn").disabled = state.cursorStack.length <= 1;
+          document.getElementById("next-btn").disabled = !json.page.has_more;
+        } catch (err) {
+          latencyEl.textContent = `Error: ${err.message}`;
+          tbody.innerHTML = `<tr><td colspan="9" class="muted">Failed to load vehicles (${esc(err.message)}).</td></tr>`;
+        }
+      }
+
+      function resetAndSearch() {
+        state.cursorStack = [null];
+        state.nextCursor = null;
+        void loadVehicles();
+      }
+
+      document.getElementById("search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        resetAndSearch();
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        document.getElementById("f-brand").value = "";
+        document.getElementById("f-fuel").value = "";
+        document.getElementById("f-cat").value = "";
+        document.getElementById("f-leasing").value = "";
+        resetAndSearch();
+      });
+
+      document.getElementById("prev-btn").addEventListener("click", () => {
+        if (state.cursorStack.length > 1) {
+          state.cursorStack.pop();
+          void loadVehicles();
+        }
+      });
+
+      document.getElementById("next-btn").addEventListener("click", () => {
+        if (state.nextCursor !== null) {
+          state.cursorStack.push(state.nextCursor);
+          void loadVehicles();
+        }
+      });
+
+      loadOverview().catch((err) => {
+        document.getElementById("health-text").textContent = `Error: ${err.message}`;
+      });
+      void loadVehicles();
+    </script>
+  </body>
+</html>

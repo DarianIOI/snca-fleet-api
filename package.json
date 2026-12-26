@@ -1,0 +1,41 @@
+{
+  "name": "snca-fleet-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "probe": "tsx scripts/probe_xml.ts",
+    "db:migrate": "tsx src/migrate.ts",
+    "ingest": "tsx src/ingest.ts",
+    "watch:once": "tsx src/watcher.ts",
+    "test:unit": "tsx --test tests/normalize.test.ts",
+    "test:api": "tsx --test tests/api.test.ts",
+    "test:webhooks": "tsx --test tests/webhooks.test.ts",
+    "test": "tsx --test tests/normalize.test.ts tests/api.test.ts tests/webhooks.test.ts",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fastify/swagger": "^9.10.0",
+    "@scalar/fastify-api-reference": "^1.89.0",
+    "dotenv": "^17.0.0",
+    "fastify": "^5.12.0",
+    "fastify-type-provider-zod": "^7.0.0",
+    "pg": "^8.16.0",
+    "pg-copy-streams": "^6.0.6",
+    "saxes": "^6.0.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/pg-copy-streams": "^1.0.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
