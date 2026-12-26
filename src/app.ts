@@ -23,6 +23,7 @@ import { webhooksRoutes } from "./routes/webhooks.js";
 export interface BuildAppOptions {
   pool?: pg.Pool;
   logger?: boolean;
+  trustProxy?: boolean;
   rateLimitMax?: number;
   adminApiKey?: string;
   allowLocalWebhooks?: boolean;
@@ -35,6 +36,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   const app = Fastify({
     logger: options.logger ?? false,
+    trustProxy: options.trustProxy ?? true,
   });
 
   app.setValidatorCompiler(validatorCompiler);

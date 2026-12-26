@@ -1,11 +1,13 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ override: false });
+
 import { buildApp } from "./app.js";
 
 async function start(): Promise<void> {
-  const port = Number(process.env.PORT ?? 3000);
-  const host = process.env.HOST ?? "0.0.0.0";
+  const port = Number(process.env.PORT) || 3000;
+  const host = process.env.HOST || "0.0.0.0";
 
-  const app = await buildApp({ logger: true });
+  const app = await buildApp({ logger: true, trustProxy: true });
 
   const shutdown = async (signal: string): Promise<void> => {
     app.log.info(`Received ${signal}, shutting down gracefully...`);

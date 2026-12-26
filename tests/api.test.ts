@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
+import { buildPgConfig } from "../src/db.js";
 
 describe("SNCA Fleet & Delta Normalizer REST API", () => {
   let app: FastifyInstance;
@@ -255,5 +256,38 @@ describe("SNCA Fleet & Delta Normalizer REST API", () => {
 
     const envRes = await app.inject({ method: "GET", url: "/.env" });
     assert.equal(envRes.statusCode, 404);
+  });
+
+  it("configures Neon SSL cleanly and honors trustProxy headers", async () => {
+    const neonReq = buildPgConfig(
+      "postgresql://user:pass@ep-cool.eu-central-1.aws.neon.tech/neondb?sslmode=require",
+    );
+    assert.deepEqual(neonReq.ssl, { rejectUnauthorized: true });
+
+    const neonBare = buildPgConfig(
+      "postgresql://user:pass@ep-cool.eu-central-1.aws.neon.tech/neondb",
+    );
+    assert.deepEqual(neonBare.ssl, { rejectUnauthorized: true });
+
+    const disabled = buildPgConfig("postgresql://postgres:postgres@localhost:5432/snca_fleet?sslmode=disable");
+    assert.equal(disabled.ssl, false);
+
+    const local = buildPgConfig("postgresql://postgres:postgres@localhost:5432/snca_fleet");
+    assert.equal(local.ssl, undefined);
+
+    const proxyApp = await buildApp({ logger: false, rateLimitMax: 1000 });
+    proxyApp.get("/__test_proxy_ip", async (req) => ({ ip: req.ip }));
+    await proxyApp.ready();
+    try {
+      const proxiedRes = await proxyApp.inject({
+        method: "GET",
+        url: "/__test_proxy_ip",
+        headers: { "x-forwarded-for": "203.0.113.42" },
+      });
+      assert.equal(proxiedRes.statusCode, 200);
+      assert.equal(proxiedRes.json().ip, "203.0.113.42");
+    } finally {
+      await proxyApp.close();
+    }
   });
 });
