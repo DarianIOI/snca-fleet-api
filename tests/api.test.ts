@@ -253,6 +253,10 @@ describe("SNCA Fleet & Delta Normalizer REST API", () => {
     assert.equal(homeRes.statusCode, 200);
     assert.match(String(homeRes.headers["content-type"]), /text\/html/i);
     assert.match(homeRes.body, /Luxembourg Vehicle Registry Explorer/);
+    assert.match(homeRes.body, /id="lang-en"/);
+    assert.match(homeRes.body, /id="lang-fr"/);
+    assert.match(homeRes.body, /100 % électrique/);
+    assert.match(homeRes.body, /Hybride rechargeable/);
 
     const envRes = await app.inject({ method: "GET", url: "/.env" });
     assert.equal(envRes.statusCode, 404);

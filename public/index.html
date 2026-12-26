@@ -393,6 +393,44 @@
         gap: 8px;
       }
 
+      .lang-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        gap: 2px;
+      }
+
+      .lang-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        padding: 5px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .lang-btn:hover {
+        color: var(--text);
+      }
+
+      .lang-btn.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .lang-sep {
+        color: var(--border);
+        font-size: 0.75rem;
+        user-select: none;
+      }
+
       .table-wrap {
         overflow-x: auto;
         border: 1px solid var(--border);
@@ -479,52 +517,57 @@
     <div class="container">
       <header>
         <div class="brand-block">
-          <h1>Luxembourg Vehicle Registry Explorer</h1>
-          <p>Live normalized SNCA fleet snapshots &amp; monthly operations powered by Fastify v5 + PostgreSQL 18</p>
+          <h1 id="page-title">Luxembourg Vehicle Registry Explorer</h1>
+          <p id="page-subtitle">Live normalized SNCA fleet snapshots &amp; monthly operations powered by Fastify v5 + PostgreSQL 18</p>
         </div>
         <div class="header-actions">
           <div class="status-pill" id="health-pill">
             <span class="status-dot"></span>
             <span id="health-text">Connecting...</span>
           </div>
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button class="lang-btn active" id="lang-en" type="button" data-lang="en">EN</button>
+            <span class="lang-sep" aria-hidden="true">|</span>
+            <button class="lang-btn" id="lang-fr" type="button" data-lang="fr">FR</button>
+          </div>
           <button class="btn" id="theme-toggle" type="button" title="Toggle theme">Theme</button>
-          <a class="btn" href="/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
-          <a class="btn btn-primary" href="/docs">API Docs</a>
+          <a class="btn" id="openapi-link" href="/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
+          <a class="btn btn-primary" id="docs-link" href="/docs">API Docs</a>
         </div>
       </header>
 
       <section class="kpi-grid">
         <div class="card">
-          <div class="kpi-label">Active Fleet</div>
+          <div class="kpi-label" id="lbl-kpi-fleet">Active Fleet</div>
           <div class="kpi-value" id="kpi-fleet">—</div>
           <div class="kpi-sub" id="kpi-fleet-sub">Latest Parc snapshot</div>
         </div>
         <div class="card">
-          <div class="kpi-label">New Car BEV Share</div>
+          <div class="kpi-label" id="lbl-kpi-bev">New Car BEV Share</div>
           <div class="kpi-value" id="kpi-bev">—</div>
           <div class="kpi-sub" id="kpi-bev-sub">Category M1 · CODEOP N</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Combined Plug-in Share</div>
+          <div class="kpi-label" id="lbl-kpi-plugin">Combined Plug-in Share</div>
           <div class="kpi-value" id="kpi-plugin">—</div>
           <div class="kpi-sub" id="kpi-plugin-sub">BEV + PHEV new M1 cars</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Operational Leasing</div>
+          <div class="kpi-label" id="lbl-kpi-leasing">Operational Leasing</div>
           <div class="kpi-value" id="kpi-leasing">—</div>
           <div class="kpi-sub" id="kpi-leasing-sub">Active fleet share (LO=1)</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Dirty Brands Normalized</div>
-          <div class="kpi-value">46,166</div>
-          <div class="kpi-sub">Active fleet (7.28% cleaned)</div>
+          <div class="kpi-label" id="lbl-kpi-brands">Dirty Brands Normalized</div>
+          <div class="kpi-value" id="kpi-brands">46,166</div>
+          <div class="kpi-sub" id="kpi-brands-sub">Active fleet (7.28% cleaned)</div>
         </div>
       </section>
 
       <section class="split-grid">
         <div class="card">
           <div class="panel-header">
-            <h2>Active Fleet by Fuel Group</h2>
+            <h2 id="title-fuel-panel">Active Fleet by Fuel Group</h2>
             <span class="panel-meta" id="fuel-meta"></span>
           </div>
           <div class="fuel-list" id="fuel-list"></div>
@@ -532,8 +575,8 @@
 
         <div class="card">
           <div class="panel-header">
-            <h2>Top 10 Normalized Brands</h2>
-            <span class="panel-meta">Click a brand to filter search</span>
+            <h2 id="title-brand-panel">Top 10 Normalized Brands</h2>
+            <span class="panel-meta" id="brand-panel-meta">Click a brand to filter search</span>
           </div>
           <div class="brand-list" id="brand-list"></div>
         </div>
@@ -541,31 +584,31 @@
 
       <section class="card">
         <div class="panel-header">
-          <h2>Interactive Vehicle Search</h2>
+          <h2 id="title-search-panel">Interactive Vehicle Search</h2>
           <span class="panel-meta mono" id="search-latency">Ready</span>
         </div>
 
         <form class="filter-bar" id="search-form">
           <div class="field">
-            <label for="f-brand">Brand</label>
+            <label for="f-brand" id="lbl-f-brand">Brand</label>
             <input id="f-brand" type="text" placeholder="e.g. mercedes, bmw, vw..." />
           </div>
           <div class="field">
-            <label for="f-fuel">Fuel Group</label>
+            <label for="f-fuel" id="lbl-f-fuel">Fuel Group</label>
             <select id="f-fuel">
               <option value="">All fuels</option>
               <option value="BEV">BEV (Pure Electric)</option>
               <option value="PHEV">PHEV (Plug-in Hybrid)</option>
               <option value="HEV">HEV (Hybrid)</option>
-              <option value="PETROL">PETROL</option>
-              <option value="DIESEL">DIESEL</option>
-              <option value="GAS_ALT">GAS_ALT (LPG/CNG/E85)</option>
-              <option value="OTHER">OTHER</option>
-              <option value="UNKNOWN">UNKNOWN</option>
+              <option value="PETROL">Petrol</option>
+              <option value="DIESEL">Diesel</option>
+              <option value="GAS_ALT">Gas / Alt. (LPG/CNG/E85)</option>
+              <option value="OTHER">Other</option>
+              <option value="UNKNOWN">Unknown</option>
             </select>
           </div>
           <div class="field">
-            <label for="f-cat">EU Category</label>
+            <label for="f-cat" id="lbl-f-cat">EU Category</label>
             <select id="f-cat">
               <option value="">All categories</option>
               <option value="M1">M1 (Passenger Car)</option>
@@ -579,7 +622,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="f-leasing">Op. Leasing</label>
+            <label for="f-leasing" id="lbl-f-leasing">Op. Leasing</label>
             <select id="f-leasing">
               <option value="">All</option>
               <option value="true">Yes (LO=1)</option>
@@ -587,7 +630,7 @@
             </select>
           </div>
           <div class="filter-actions">
-            <button class="btn btn-primary" type="submit">Search</button>
+            <button class="btn btn-primary" id="search-btn" type="submit">Search</button>
           </div>
           <div class="filter-actions">
             <button class="btn" id="reset-btn" type="button">Reset</button>
@@ -598,15 +641,15 @@
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Brand</th>
-                <th>Model</th>
-                <th>Cat</th>
-                <th>Fuel</th>
-                <th>Power</th>
-                <th>WLTP CO₂ / EV Range</th>
-                <th>First Reg</th>
-                <th>Leasing</th>
+                <th id="th-id">ID</th>
+                <th id="th-brand">Brand</th>
+                <th id="th-model">Model</th>
+                <th id="th-cat">Cat</th>
+                <th id="th-fuel">Fuel</th>
+                <th id="th-power">Power</th>
+                <th id="th-eff">WLTP CO₂ / EV Range</th>
+                <th id="th-reg">First Reg</th>
+                <th id="th-leasing">Leasing</th>
               </tr>
             </thead>
             <tbody id="vehicles-body">
@@ -624,13 +667,15 @@
         </div>
       </section>
 
-      <footer>
+      <footer id="page-footer">
         Source data: SNCA / <a href="https://data.public.lu" target="_blank" rel="noopener">data.public.lu</a> (CC0 1.0) ·
         Explorer calls live <code>/api/v1/*</code> endpoints with keyset cursor pagination.
       </footer>
     </div>
 
     <script>
+      const LANG_STORAGE_KEY = "snca-lang";
+
       const FUEL_COLORS = {
         BEV: "#10b981",
         PHEV: "#06b6d4",
@@ -642,13 +687,232 @@
         UNKNOWN: "#64748b",
       };
 
+      const I18N = {
+        en: {
+          locale: "en-US",
+          docTitle: "Luxembourg Vehicle Registry Explorer — SNCA Fleet API",
+          pageTitle: "Luxembourg Vehicle Registry Explorer",
+          pageSubtitle: "Live normalized SNCA fleet snapshots & monthly operations powered by Fastify v5 + PostgreSQL 18",
+          connecting: "Connecting...",
+          healthLabel: (parc, delta) => `Parc ${parc} · Delta ${delta}`,
+          theme: "Theme",
+          themeTitle: "Toggle theme",
+          openapi: "OpenAPI JSON",
+          docs: "API Docs",
+          kpiFleet: "Active Fleet",
+          kpiFleetSub: (month, ms) => `Parc ${month} · ${ms} ms`,
+          kpiFleetSubDefault: "Latest Parc snapshot",
+          kpiBev: "New Car BEV Share",
+          kpiBevSub: (count, total, month) => `${count} / ${total} new M1 (${month})`,
+          kpiBevSubDefault: "Category M1 · CODEOP N",
+          kpiPlugin: "Combined Plug-in Share",
+          kpiPluginSub: (count, month) => `${count} BEV + PHEV (${month})`,
+          kpiPluginSubDefault: "BEV + PHEV new M1 cars",
+          kpiLeasing: "Operational Leasing",
+          kpiLeasingSub: (count) => `${count} leased vehicles`,
+          kpiLeasingSubDefault: "Active fleet share (LO=1)",
+          kpiBrands: "Dirty Brands Normalized",
+          kpiBrandsSub: (pct) => `Active fleet (${pct} cleaned)`,
+          fuelPanelTitle: "Active Fleet by Fuel Group",
+          fuelMeta: (total, ms) => `${total} vehicles · ${ms} ms`,
+          brandPanelTitle: "Top 10 Normalized Brands",
+          brandPanelMeta: "Click a brand to filter search",
+          mergedTooltip: "Merged raw SNCA spelling",
+          searchPanelTitle: "Interactive Vehicle Search",
+          ready: "Ready",
+          loading: "Loading...",
+          loadingVehicles: "Loading vehicles...",
+          noVehicles: "No vehicles matched these filters.",
+          loadError: (msg) => `Failed to load vehicles (${msg}).`,
+          errorPrefix: (msg) => `Error: ${msg}`,
+          brandLabel: "Brand",
+          brandPlaceholder: "e.g. mercedes, bmw, vw...",
+          fuelLabel: "Fuel Group",
+          allFuels: "All fuels",
+          catLabel: "EU Category",
+          allCats: "All categories",
+          leasingLabel: "Op. Leasing",
+          allLeasing: "All",
+          leasingYesOpt: "Yes (LO=1)",
+          leasingNoOpt: "No (LO=0)",
+          searchBtn: "Search",
+          resetBtn: "Reset",
+          thId: "ID",
+          thBrand: "Brand",
+          thModel: "Model",
+          thCat: "Cat",
+          thFuel: "Fuel",
+          thPower: "Power",
+          thEff: "WLTP CO₂ / EV Range",
+          thReg: "First Reg",
+          thLeasing: "Leasing",
+          yes: "Yes",
+          no: "No",
+          rawPrefix: "Raw:",
+          evRangeUnit: "km EV",
+          pagerInfo: (page, count, month) => `Page ${page} · Showing ${count} rows (${month})`,
+          prev: "Previous",
+          next: "Next",
+          footerHtml:
+            'Source data: SNCA / <a href="https://data.public.lu" target="_blank" rel="noopener">data.public.lu</a> (CC0 1.0) · Explorer calls live <code>/api/v1/*</code> endpoints with keyset cursor pagination.',
+          fuels: {
+            BEV: "BEV",
+            PHEV: "PHEV",
+            HEV: "HEV",
+            PETROL: "Petrol",
+            DIESEL: "Diesel",
+            GAS_ALT: "Gas / Alt.",
+            OTHER: "Other",
+            UNKNOWN: "Unknown",
+          },
+          fuelOptions: {
+            BEV: "BEV (Pure Electric)",
+            PHEV: "PHEV (Plug-in Hybrid)",
+            HEV: "HEV (Hybrid)",
+            PETROL: "Petrol",
+            DIESEL: "Diesel",
+            GAS_ALT: "Gas / Alt. (LPG/CNG/E85)",
+            OTHER: "Other",
+            UNKNOWN: "Unknown",
+          },
+          catOptions: {
+            M1: "M1 (Passenger Car)",
+            M1G: "M1G (SUV / Off-road)",
+            N1: "N1 (Light Van)",
+            N3: "N3 (Heavy Truck)",
+            L3e: "L3e (Motorcycle)",
+            O1: "O1 (Light Trailer)",
+            O2: "O2 (Trailer)",
+            T1a: "T1a (Tractor)",
+          },
+        },
+        fr: {
+          locale: "fr-FR",
+          docTitle: "Explorateur du parc automobile luxembourgeois — API SNCA",
+          pageTitle: "Explorateur du parc automobile luxembourgeois",
+          pageSubtitle: "Instantanés SNCA normalisés en temps réel et opérations mensuelles via Fastify v5 + PostgreSQL 18",
+          connecting: "Connexion...",
+          healthLabel: (parc, delta) => `Parc ${parc} · Opérations ${delta}`,
+          theme: "Thème",
+          themeTitle: "Changer de thème",
+          openapi: "OpenAPI JSON",
+          docs: "Docs API",
+          kpiFleet: "Parc actif",
+          kpiFleetSub: (month, ms) => `Parc ${month} · ${ms} ms`,
+          kpiFleetSubDefault: "Dernier instantané du parc",
+          kpiBev: "Part 100 % électrique (neuf)",
+          kpiBevSub: (count, total, month) => `${count} / ${total} M1 neuves (${month})`,
+          kpiBevSubDefault: "Catégorie M1 · CODEOP N",
+          kpiPlugin: "Part rechargeable (BEV + PHEV)",
+          kpiPluginSub: (count, month) => `${count} BEV + PHEV (${month})`,
+          kpiPluginSubDefault: "Voitures M1 neuves rechargeables",
+          kpiLeasing: "Leasing opérationnel",
+          kpiLeasingSub: (count) => `${count} véhicules en leasing`,
+          kpiLeasingSubDefault: "Part du parc actif (LO=1)",
+          kpiBrands: "Marques normalisées",
+          kpiBrandsSub: (pct) => `Parc actif (${pct} nettoyé)`,
+          fuelPanelTitle: "Parc actif par motorisation",
+          fuelMeta: (total, ms) => `${total} véhicules · ${ms} ms`,
+          brandPanelTitle: "Top 10 des marques normalisées",
+          brandPanelMeta: "Cliquez sur une marque pour filtrer",
+          mergedTooltip: "Variante brute SNCA fusionnée",
+          searchPanelTitle: "Recherche interactive de véhicules",
+          ready: "Prêt",
+          loading: "Chargement...",
+          loadingVehicles: "Chargement des véhicules...",
+          noVehicles: "Aucun véhicule ne correspond à ces filtres.",
+          loadError: (msg) => `Échec du chargement des véhicules (${msg}).`,
+          errorPrefix: (msg) => `Erreur : ${msg}`,
+          brandLabel: "Marque",
+          brandPlaceholder: "ex. mercedes, bmw, vw...",
+          fuelLabel: "Motorisation",
+          allFuels: "Toutes motorisations",
+          catLabel: "Catégorie UE",
+          allCats: "Toutes catégories",
+          leasingLabel: "Leasing op.",
+          allLeasing: "Tous",
+          leasingYesOpt: "Oui (LO=1)",
+          leasingNoOpt: "Non (LO=0)",
+          searchBtn: "Rechercher",
+          resetBtn: "Réinitialiser",
+          thId: "ID",
+          thBrand: "Marque",
+          thModel: "Modèle",
+          thCat: "Cat.",
+          thFuel: "Énergie",
+          thPower: "Puissance",
+          thEff: "CO₂ WLTP / Autonomie",
+          thReg: "1re immat.",
+          thLeasing: "Leasing",
+          yes: "Oui",
+          no: "Non",
+          rawPrefix: "Brut :",
+          evRangeUnit: "km élec.",
+          pagerInfo: (page, count, month) => `Page ${page} · ${count} lignes affichées (${month})`,
+          prev: "Précédent",
+          next: "Suivant",
+          footerHtml:
+            'Données sources : SNCA / <a href="https://data.public.lu" target="_blank" rel="noopener">data.public.lu</a> (CC0 1.0) · L\'explorateur interroge les endpoints <code>/api/v1/*</code> en direct avec pagination par curseur.',
+          fuels: {
+            BEV: "100 % électrique",
+            PHEV: "Hybride rechargeable",
+            HEV: "Hybride",
+            PETROL: "Essence",
+            DIESEL: "Diesel",
+            GAS_ALT: "Gaz / Alt.",
+            OTHER: "Autre",
+            UNKNOWN: "Non renseigné",
+          },
+          fuelOptions: {
+            BEV: "100 % électrique",
+            PHEV: "Hybride rechargeable",
+            HEV: "Hybride",
+            PETROL: "Essence",
+            DIESEL: "Diesel",
+            GAS_ALT: "Gaz / Alternatif (GPL/GNC/E85)",
+            OTHER: "Autre",
+            UNKNOWN: "Non renseigné",
+          },
+          catOptions: {
+            M1: "M1 (Voiture particulière)",
+            M1G: "M1G (SUV / Tout-terrain)",
+            N1: "N1 (Utilitaire léger)",
+            N3: "N3 (Poids lourd)",
+            L3e: "L3e (Moto)",
+            O1: "O1 (Remorque légère)",
+            O2: "O2 (Remorque)",
+            T1a: "T1a (Tracteur)",
+          },
+        },
+      };
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem(LANG_STORAGE_KEY);
+          if (saved === "en" || saved === "fr") return saved;
+        } catch {
+          // Ignore storage access errors
+        }
+        const browserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+        return browserLang.startsWith("fr") ? "fr" : "en";
+      }
+
       const state = {
+        lang: detectInitialLang(),
         cursorStack: [null], // index = pageNumber - 1, value = cursor passed to API
         nextCursor: null,
         limit: 15,
+        overview: null,
+        overviewError: null,
+        vehicles: null,
+        vehiclesMs: null,
+        vehiclesError: null,
       };
 
-      const fmt = (n) => Number(n ?? 0).toLocaleString("en-US");
+      const t = () => I18N[state.lang];
+      const fmt = (n) => Number(n ?? 0).toLocaleString(t().locale);
+      const formatPctDisplay = (n) =>
+        state.lang === "fr" ? `${Number(n ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %` : `${Number(n ?? 0)}%`;
       const esc = (s) =>
         String(s ?? "")
           .replace(/&/g, "&amp;")
@@ -665,52 +929,130 @@
         return { json, ms };
       }
 
-      document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.documentElement;
-        html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-      });
+      function applyStaticTranslations() {
+        const dict = t();
+        document.documentElement.lang = state.lang;
+        document.title = dict.docTitle;
 
-      async function loadOverview() {
-        const [health, fleet, deltas, brands] = await Promise.all([
-          fetchJson("/health"),
-          fetchJson("/api/v1/stats/fleet"),
-          fetchJson("/api/v1/stats/deltas?operation_code=N&category_eu=M1"),
-          fetchJson("/api/v1/brands?limit=10"),
-        ]);
+        document.getElementById("lang-en").classList.toggle("active", state.lang === "en");
+        document.getElementById("lang-fr").classList.toggle("active", state.lang === "fr");
+        document.getElementById("lang-en").setAttribute("aria-pressed", String(state.lang === "en"));
+        document.getElementById("lang-fr").setAttribute("aria-pressed", String(state.lang === "fr"));
 
+        document.getElementById("page-title").textContent = dict.pageTitle;
+        document.getElementById("page-subtitle").textContent = dict.pageSubtitle;
+        document.getElementById("theme-toggle").textContent = dict.theme;
+        document.getElementById("theme-toggle").title = dict.themeTitle;
+        document.getElementById("openapi-link").textContent = dict.openapi;
+        document.getElementById("docs-link").textContent = dict.docs;
+
+        document.getElementById("lbl-kpi-fleet").textContent = dict.kpiFleet;
+        document.getElementById("lbl-kpi-bev").textContent = dict.kpiBev;
+        document.getElementById("lbl-kpi-plugin").textContent = dict.kpiPlugin;
+        document.getElementById("lbl-kpi-leasing").textContent = dict.kpiLeasing;
+        document.getElementById("lbl-kpi-brands").textContent = dict.kpiBrands;
+        document.getElementById("kpi-brands").textContent = fmt(46166);
+        document.getElementById("kpi-brands-sub").textContent = dict.kpiBrandsSub(formatPctDisplay(7.28));
+
+        document.getElementById("title-fuel-panel").textContent = dict.fuelPanelTitle;
+        document.getElementById("title-brand-panel").textContent = dict.brandPanelTitle;
+        document.getElementById("brand-panel-meta").textContent = dict.brandPanelMeta;
+        document.getElementById("title-search-panel").textContent = dict.searchPanelTitle;
+
+        document.getElementById("lbl-f-brand").textContent = dict.brandLabel;
+        document.getElementById("f-brand").placeholder = dict.brandPlaceholder;
+        document.getElementById("lbl-f-fuel").textContent = dict.fuelLabel;
+        document.getElementById("lbl-f-cat").textContent = dict.catLabel;
+        document.getElementById("lbl-f-leasing").textContent = dict.leasingLabel;
+
+        const fuelSelect = document.getElementById("f-fuel");
+        for (const opt of fuelSelect.options) {
+          opt.textContent = opt.value === "" ? dict.allFuels : (dict.fuelOptions[opt.value] || opt.value);
+        }
+
+        const catSelect = document.getElementById("f-cat");
+        for (const opt of catSelect.options) {
+          opt.textContent = opt.value === "" ? dict.allCats : (dict.catOptions[opt.value] || opt.value);
+        }
+
+        const leasingSelect = document.getElementById("f-leasing");
+        for (const opt of leasingSelect.options) {
+          if (opt.value === "") opt.textContent = dict.allLeasing;
+          else if (opt.value === "true") opt.textContent = dict.leasingYesOpt;
+          else if (opt.value === "false") opt.textContent = dict.leasingNoOpt;
+        }
+
+        document.getElementById("search-btn").textContent = dict.searchBtn;
+        document.getElementById("reset-btn").textContent = dict.resetBtn;
+        document.getElementById("th-id").textContent = dict.thId;
+        document.getElementById("th-brand").textContent = dict.thBrand;
+        document.getElementById("th-model").textContent = dict.thModel;
+        document.getElementById("th-cat").textContent = dict.thCat;
+        document.getElementById("th-fuel").textContent = dict.thFuel;
+        document.getElementById("th-power").textContent = dict.thPower;
+        document.getElementById("th-eff").textContent = dict.thEff;
+        document.getElementById("th-reg").textContent = dict.thReg;
+        document.getElementById("th-leasing").textContent = dict.thLeasing;
+        document.getElementById("prev-btn").textContent = dict.prev;
+        document.getElementById("next-btn").textContent = dict.next;
+        document.getElementById("page-footer").innerHTML = dict.footerHtml;
+
+        if (!state.overview && !state.overviewError) {
+          document.getElementById("health-text").textContent = dict.connecting;
+          document.getElementById("kpi-fleet-sub").textContent = dict.kpiFleetSubDefault;
+          document.getElementById("kpi-bev-sub").textContent = dict.kpiBevSubDefault;
+          document.getElementById("kpi-plugin-sub").textContent = dict.kpiPluginSubDefault;
+          document.getElementById("kpi-leasing-sub").textContent = dict.kpiLeasingSubDefault;
+        }
+        if (!state.vehicles && !state.vehiclesError) {
+          document.getElementById("search-latency").textContent = dict.ready;
+        }
+      }
+
+      function renderOverview() {
+        const dict = t();
+        if (state.overviewError) {
+          document.getElementById("health-text").textContent = dict.errorPrefix(state.overviewError);
+          return;
+        }
+        if (!state.overview) return;
+
+        const { health, fleet, deltas, brands } = state.overview;
         const h = health.json;
         document.getElementById("health-text").textContent =
-          `Parc ${h.latest.parc.month ?? "—"} · Delta ${h.latest.delta.month ?? "—"}`;
+          dict.healthLabel(h.latest.parc.month ?? "—", h.latest.delta.month ?? "—");
 
         const f = fleet.json;
+        const fleetMs = fleet.ms.toFixed(1);
         document.getElementById("kpi-fleet").textContent = fmt(f.total_vehicles);
-        document.getElementById("kpi-fleet-sub").textContent = `Parc ${f.month} · ${fleet.ms.toFixed(1)} ms`;
-        document.getElementById("kpi-leasing").textContent = `${f.leasing.operational_leasing_pct}%`;
+        document.getElementById("kpi-fleet-sub").textContent = dict.kpiFleetSub(f.month, fleetMs);
+        document.getElementById("kpi-leasing").textContent = formatPctDisplay(f.leasing.operational_leasing_pct);
         document.getElementById("kpi-leasing-sub").textContent =
-          `${fmt(f.leasing.operational_leasing_count)} leased vehicles`;
+          dict.kpiLeasingSub(fmt(f.leasing.operational_leasing_count));
 
         const d = deltas.json;
-        document.getElementById("kpi-bev").textContent = `${d.ev_share.bev_pct}%`;
+        document.getElementById("kpi-bev").textContent = formatPctDisplay(d.ev_share.bev_pct);
         document.getElementById("kpi-bev-sub").textContent =
-          `${fmt(d.ev_share.bev_count)} / ${fmt(d.total_operations)} new M1 (${d.month})`;
-        document.getElementById("kpi-plugin").textContent = `${d.ev_share.combined_plugin_pct}%`;
+          dict.kpiBevSub(fmt(d.ev_share.bev_count), fmt(d.total_operations), d.month);
+        document.getElementById("kpi-plugin").textContent = formatPctDisplay(d.ev_share.combined_plugin_pct);
         document.getElementById("kpi-plugin-sub").textContent =
-          `${fmt(d.ev_share.combined_plugin_count)} BEV + PHEV (${d.month})`;
+          dict.kpiPluginSub(fmt(d.ev_share.combined_plugin_count), d.month);
 
         document.getElementById("fuel-meta").textContent =
-          `${fmt(f.total_vehicles)} vehicles · ${fleet.ms.toFixed(1)} ms`;
+          dict.fuelMeta(fmt(f.total_vehicles), fleetMs);
         document.getElementById("fuel-list").innerHTML = f.by_fuel_group
           .map((item) => {
             const color = FUEL_COLORS[item.fuel_group] || "#64748b";
+            const fuelLabel = dict.fuels[item.fuel_group] || item.fuel_group;
             return `
               <div>
                 <div class="fuel-row-top">
                   <span class="fuel-name">
                     <span class="fuel-dot" style="background:${color}"></span>
-                    ${esc(item.fuel_group)}
+                    ${esc(fuelLabel)}
                   </span>
                   <span class="fuel-stats">
-                    <strong>${fmt(item.vehicles)}</strong> (${item.pct_share}%)
+                    <strong>${fmt(item.vehicles)}</strong> (${formatPctDisplay(item.pct_share)})
                   </span>
                 </div>
                 <div class="bar-track">
@@ -725,7 +1067,7 @@
           .map((b) => {
             const merged = b.raw_variants.filter((v) => v !== b.brand_normalized);
             const badges = merged
-              .map((v) => `<span class="variant-badge" title="Merged raw SNCA spelling">← ${esc(v)}</span>`)
+              .map((v) => `<span class="variant-badge" title="${esc(dict.mergedTooltip)}">← ${esc(v)}</span>`)
               .join("");
             return `
               <div class="brand-item" data-brand="${esc(b.brand_normalized)}">
@@ -734,7 +1076,7 @@
                   <span class="brand-name">${esc(b.brand_normalized)}</span>
                   ${badges}
                 </div>
-                <span class="brand-count"><strong>${fmt(b.count)}</strong> (${b.pct_share}%)</span>
+                <span class="brand-count"><strong>${fmt(b.count)}</strong> (${formatPctDisplay(b.pct_share)})</span>
               </div>
             `;
           })
@@ -747,6 +1089,104 @@
             document.getElementById("search-form").scrollIntoView({ behavior: "smooth", block: "center" });
           });
         });
+      }
+
+      function renderVehicles() {
+        const dict = t();
+        const tbody = document.getElementById("vehicles-body");
+        const latencyEl = document.getElementById("search-latency");
+
+        if (state.vehiclesError) {
+          latencyEl.textContent = dict.errorPrefix(state.vehiclesError);
+          tbody.innerHTML = `<tr><td colspan="9" class="muted">${esc(dict.loadError(state.vehiclesError))}</td></tr>`;
+          return;
+        }
+        if (!state.vehicles) {
+          tbody.innerHTML = `<tr><td colspan="9" class="muted">${esc(dict.loadingVehicles)}</td></tr>`;
+          return;
+        }
+
+        const json = state.vehicles;
+        latencyEl.textContent = `GET /api/v1/vehicles · ${state.vehiclesMs.toFixed(1)} ms`;
+
+        if (json.data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="muted">${esc(dict.noVehicles)}</td></tr>`;
+        } else {
+          tbody.innerHTML = json.data
+            .map((v) => {
+              const color = FUEL_COLORS[v.fuel_group] || "#64748b";
+              const fuelLabel = dict.fuels[v.fuel_group] || v.fuel_group;
+              const rawTitle =
+                v.brand_raw && v.brand_raw !== v.brand_normalized
+                  ? `${dict.rawPrefix} ${v.brand_raw}`
+                  : "";
+              const eff = [];
+              if (v.co2_wltp_g_km !== null) eff.push(`${v.co2_wltp_g_km} g/km`);
+              if (v.electric_range_km !== null) eff.push(`${v.electric_range_km} ${dict.evRangeUnit}`);
+              const leasingBadge =
+                v.is_leasing_operational === true
+                  ? `<span class="pill" style="background:rgba(16,185,129,0.16);color:#10b981">${esc(dict.yes)}</span>`
+                  : v.is_leasing_operational === false
+                    ? `<span class="muted">${esc(dict.no)}</span>`
+                    : "—";
+              return `
+                <tr>
+                  <td class="mono muted">${v.id}</td>
+                  <td title="${esc(rawTitle)}"><strong>${esc(v.brand_normalized ?? "—")}</strong></td>
+                  <td>${esc(v.model_normalized ?? "—")}</td>
+                  <td class="mono">${esc(v.category_eu ?? "—")}</td>
+                  <td><span class="pill" style="background:${color}22;color:${color}">${esc(fuelLabel)}</span></td>
+                  <td class="mono">${v.power_kw !== null ? `${v.power_kw} kW` : "—"}</td>
+                  <td class="mono">${eff.length ? eff.join(" · ") : "—"}</td>
+                  <td class="mono">${esc(v.first_registration_date ?? "—")}</td>
+                  <td>${leasingBadge}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+
+        document.getElementById("pager-info").textContent =
+          dict.pagerInfo(state.cursorStack.length, json.data.length, json.month);
+        document.getElementById("prev-btn").disabled = state.cursorStack.length <= 1;
+        document.getElementById("next-btn").disabled = !json.page.has_more;
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "en" && lang !== "fr") return;
+        state.lang = lang;
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch {
+          // Ignore storage access errors
+        }
+        applyStaticTranslations();
+        renderOverview();
+        renderVehicles();
+      }
+
+      document.getElementById("lang-en").addEventListener("click", () => setLanguage("en"));
+      document.getElementById("lang-fr").addEventListener("click", () => setLanguage("fr"));
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      });
+
+      async function loadOverview() {
+        try {
+          const [health, fleet, deltas, brands] = await Promise.all([
+            fetchJson("/health"),
+            fetchJson("/api/v1/stats/fleet"),
+            fetchJson("/api/v1/stats/deltas?operation_code=N&category_eu=M1"),
+            fetchJson("/api/v1/brands?limit=10"),
+          ]);
+          state.overview = { health, fleet, deltas, brands };
+          state.overviewError = null;
+        } catch (err) {
+          state.overviewError = err.message;
+        }
+        renderOverview();
       }
 
       async function loadVehicles() {
@@ -765,59 +1205,18 @@
         if (leasing) params.set("leasing", leasing);
         if (currentCursor !== null) params.set("cursor", String(currentCursor));
 
-        const tbody = document.getElementById("vehicles-body");
-        const latencyEl = document.getElementById("search-latency");
-        latencyEl.textContent = "Loading...";
+        document.getElementById("search-latency").textContent = t().loading;
 
         try {
           const { json, ms } = await fetchJson(`/api/v1/vehicles?${params.toString()}`);
           state.nextCursor = json.page.next_cursor;
-          latencyEl.textContent = `GET /api/v1/vehicles · ${ms.toFixed(1)} ms`;
-
-          if (json.data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" class="muted">No vehicles matched these filters.</td></tr>';
-          } else {
-            tbody.innerHTML = json.data
-              .map((v) => {
-                const color = FUEL_COLORS[v.fuel_group] || "#64748b";
-                const rawTitle =
-                  v.brand_raw && v.brand_raw !== v.brand_normalized
-                    ? `Raw: ${v.brand_raw}`
-                    : "";
-                const eff = [];
-                if (v.co2_wltp_g_km !== null) eff.push(`${v.co2_wltp_g_km} g/km`);
-                if (v.electric_range_km !== null) eff.push(`${v.electric_range_km} km EV`);
-                const leasingBadge =
-                  v.is_leasing_operational === true
-                    ? '<span class="pill" style="background:rgba(16,185,129,0.16);color:#10b981">Yes</span>'
-                    : v.is_leasing_operational === false
-                      ? '<span class="muted">No</span>'
-                      : "—";
-                return `
-                  <tr>
-                    <td class="mono muted">${v.id}</td>
-                    <td title="${esc(rawTitle)}"><strong>${esc(v.brand_normalized ?? "—")}</strong></td>
-                    <td>${esc(v.model_normalized ?? "—")}</td>
-                    <td class="mono">${esc(v.category_eu ?? "—")}</td>
-                    <td><span class="pill" style="background:${color}22;color:${color}">${esc(v.fuel_group)}</span></td>
-                    <td class="mono">${v.power_kw !== null ? `${v.power_kw} kW` : "—"}</td>
-                    <td class="mono">${eff.length ? eff.join(" · ") : "—"}</td>
-                    <td class="mono">${esc(v.first_registration_date ?? "—")}</td>
-                    <td>${leasingBadge}</td>
-                  </tr>
-                `;
-              })
-              .join("");
-          }
-
-          document.getElementById("pager-info").textContent =
-            `Page ${state.cursorStack.length} · Showing ${json.data.length} rows (${json.month})`;
-          document.getElementById("prev-btn").disabled = state.cursorStack.length <= 1;
-          document.getElementById("next-btn").disabled = !json.page.has_more;
+          state.vehicles = json;
+          state.vehiclesMs = ms;
+          state.vehiclesError = null;
         } catch (err) {
-          latencyEl.textContent = `Error: ${err.message}`;
-          tbody.innerHTML = `<tr><td colspan="9" class="muted">Failed to load vehicles (${esc(err.message)}).</td></tr>`;
+          state.vehiclesError = err.message;
         }
+        renderVehicles();
       }
 
       function resetAndSearch() {
@@ -853,9 +1252,8 @@
         }
       });
 
-      loadOverview().catch((err) => {
-        document.getElementById("health-text").textContent = `Error: ${err.message}`;
-      });
+      applyStaticTranslations();
+      void loadOverview();
       void loadVehicles();
     </script>
   </body>
